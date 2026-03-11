@@ -1,0 +1,174 @@
+/* CopilotKit's prebuilt chat UI needed layout overrides to keep the composer fixed at the bottom, preserve readable message bubbles, and avoid cramped input behavior. */
+
+/* =========================
+   Base chat layout
+   ========================= */
+
+.copilotKitChat,
+.copilotKitChat * {
+  opacity: 1 !important;
+}
+
+.copilotKitChat {
+  color: #1c1917 !important;
+  background: transparent !important;
+}
+
+/* This is the actual main chat wrapper in your DOM */
+.copilotKitChat.h-full {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* =========================
+   Scrollable messages area
+   ========================= */
+
+/* Differentiate assistant and user messages clearly so the conversation feels easier to scan and more like a polished product UI. */
+
+.copilotKitMessages {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 20px !important;
+  scroll-behavior: smooth !important;
+}
+
+/* Base message card */
+.copilotKitMessage {
+  max-width: 82% !important;
+  padding: 14px 16px !important;
+  border-radius: 20px !important;
+  line-height: 1.6 !important;
+  font-size: 15px !important;
+  margin-bottom: 14px !important;
+  box-shadow: 0 10px 24px rgba(28, 25, 23, 0.06) !important;
+  word-break: break-word !important;
+}
+
+/* User bubble */
+.copilotKitUserMessage {
+  background: #111827 !important;
+  color: #ffffff !important;
+  border: none !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.22) !important;
+}
+
+.copilotKitUserMessage * {
+  color: #ffffff !important;
+}
+
+/* Assistant bubble */
+.copilotKitAssistantMessage {
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border: 1px solid #e7e5e4 !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  box-shadow: 0 10px 24px rgba(28, 25, 23, 0.08) !important;
+}
+
+.copilotKitAssistantMessage * {
+  color: #1c1917 !important;
+}
+
+/* Action icons under messages */
+.copilotKitMessageActions,
+.copilotKitMessageActions * {
+  color: #78716c !important;
+  opacity: 1 !important;
+}
+
+/* =========================
+   Input + footer container
+   ========================= */
+
+/* Force the composer into a stable two-column layout so the textarea and send button remain aligned even as the conversation grows. */
+
+.copilotKitInputContainer.poweredByContainer {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 14px 20px 16px !important;
+  border-top: 1px solid #e7e5e4 !important;
+  background: #ffffff !important;
+}
+
+/* Real input row */
+.copilotKitInput {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 52px !important;
+  align-items: end !important;
+  column-gap: 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* Make textarea full width */
+.copilotKitInput textarea,
+.copilotKitInput input {
+  grid-column: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 56px !important;
+  max-height: 160px !important;
+  padding: 14px 16px !important;
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border: 1px solid #d6d3d1 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  resize: none !important;
+  overflow-y: auto !important;
+}
+
+.copilotKitInput textarea::placeholder,
+.copilotKitInput input::placeholder {
+  color: #78716c !important;
+}
+
+/* Controls wrapper stays on same row */
+.copilotKitInputControls {
+  grid-column: 2 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+  width: 52px !important;
+  min-width: 52px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Send / stop button */
+.copilotKitInputControlButton {
+  width: 52px !important;
+  min-width: 52px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  border-radius: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Powered by footer */
+.poweredBy {
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  color: #57534e !important;
+}

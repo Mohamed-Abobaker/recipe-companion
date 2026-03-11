@@ -26,8 +26,8 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODEL_NAME = os.getenv("LLM_MODEL", "gpt-4o")
-
+MODEL_NAME = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+logger.info(f"Using LLM model: {MODEL_NAME}")
 
 # =============================================================================
 # Recipe Parsing (separate agent for structured output)
@@ -80,7 +80,7 @@ async def parse_recipe_from_text(document_text: str) -> Recipe | None:
         recipe.source_text = document_text
         return recipe
     except Exception as e:
-        logger.warning(f"Recipe parsing failed: {e}")
+        logger.exception("Recipe parsing failed")
         return None
 
 
