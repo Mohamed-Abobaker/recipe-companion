@@ -6,6 +6,11 @@ interface UploadPanelProps {
   runId: string | null;
   isUploading: boolean;
   error: string | null;
+  fileMeta: {
+    name: string;
+    size: number;
+    type: string;
+  } | null;
   onFileChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onUpload: () => void;
 }
@@ -16,11 +21,19 @@ export function UploadPanel({
   runId,
   isUploading,
   error,
+  fileMeta,
   onFileChange,
   onUpload,
 }: UploadPanelProps) {
-  // Keep the upload action clearly disabled until a file is selected so the entry point into the app feels obvious and intentional.
   const canUpload = Boolean(selectedFile) && !isUploading;
+
+  const visibleFileName = selectedFile
+    ? selectedFile.name
+    : fileMeta?.name
+      ? fileMeta.name
+      : "No file selected yet";
+
+  const showLastSessionBadge = !selectedFile && Boolean(fileMeta?.name);
 
   return (
     <section className="rounded-[28px] border border-stone-300/70 bg-white/95 p-5 shadow-[0_12px_40px_rgba(28,25,23,0.08)] xl:sticky xl:top-6">
@@ -36,23 +49,41 @@ export function UploadPanel({
           <p className="mt-1 text-sm leading-6 text-stone-600">
             Add a PDF or text file, then jump straight into cooking.
           </p>
+
+          {showLastSessionBadge && (
+            <div className="mt-3 inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+              Last session: {fileMeta?.name}
+            </div>
+          )}
         </div>
       </div>
 
       <div className="mt-5 rounded-3xl border border-dashed border-stone-300 bg-stone-50 p-4">
-        <label
-          htmlFor="recipe-upload"
-          className="block text-sm font-semibold text-stone-800"
-        >
+        <p className="block text-sm font-semibold text-stone-800">
           Choose a recipe file
-        </label>
+        </p>
+
+        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-stone-200 bg-white px-3 py-3">
+          <label
+            htmlFor="recipe-upload"
+            className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-stone-200 bg-stone-100 px-4 py-2 text-sm font-medium text-stone-800 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-400 hover:bg-stone-900 hover:text-white hover:shadow-md"
+          >
+            Choose file
+          </label>
+
+          <p className="min-w-0 truncate text-sm text-stone-600">
+            {selectedFile
+              ? selectedFile.name
+              : (fileMeta?.name ?? "No file selected")}
+          </p>
+        </div>
 
         <input
           id="recipe-upload"
           type="file"
           accept=".pdf,.txt"
           onChange={onFileChange}
-          className="mt-3 block w-full cursor-pointer rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700 file:mr-4 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-stone-800 hover:file:bg-stone-200"
+          className="hidden"
         />
 
         <div className="mt-4 rounded-2xl border border-stone-200 bg-white px-4 py-3">
@@ -60,7 +91,7 @@ export function UploadPanel({
             Selected file
           </p>
           <p className="mt-1 truncate text-sm font-medium text-stone-800">
-            {selectedFile ? selectedFile.name : "No file selected yet"}
+            {visibleFileName}
           </p>
         </div>
 
@@ -79,7 +110,7 @@ export function UploadPanel({
           )}
           {isUploading ? "Extracting recipe..." : "Upload and extract"}
         </button>
-        {/* Parsing feedback is shown inline because recipe extraction can take a moment, and the user should always understand that the system is working. */}
+
         {isUploading && (
           <div className="mt-4 rounded-2xl border border-stone-200 bg-white px-4 py-3">
             <p className="text-sm font-medium text-stone-800">

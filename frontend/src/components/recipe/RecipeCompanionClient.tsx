@@ -1,8 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCopilotAction, useCopilotReadable } from "@copilotkit/react-core";
 import type { RecipeContext } from "@/lib/types";
+import {
+  RECIPE_SESSION_INDEX_KEY,
+  getRecipeSessionKey,
+  PersistedRecipeSession,
+} from "@/lib/session-storage";
 import { UploadPanel } from "@/components/upload/UploadPanel";
 import { RecipePanel } from "@/components/recipe/RecipePanel";
 import { ChatPanel } from "@/components/chat/ChatPanel";
@@ -35,10 +40,64 @@ export function RecipeCompanionClient() {
   const [error, setError] = useState<string | null>(null);
   const [recipeState, setRecipeState] =
     useState<RecipeContext>(EMPTY_RECIPE_CONTEXT);
+  const [fileMeta, setFileMeta] = useState<{
+    name: string;
+    size: number;
+    type: string;
+  } | null>(null);
 
   const workspaceRef = useRef<HTMLDivElement | null>(null);
 
   const hasRecipe = Boolean(recipeState.recipe);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const lastThreadId = window.localStorage.getItem(
+        RECIPE_SESSION_INDEX_KEY,
+      );
+      if (!lastThreadId) return;
+
+      const raw = window.localStorage.getItem(
+        getRecipeSessionKey(lastThreadId),
+      );
+      if (!raw) return;
+
+      const persisted: PersistedRecipeSession = JSON.parse(raw);
+
+      setUploadThreadId(persisted.threadId);
+      setRunId(persisted.runId);
+      setRecipeState(persisted.state);
+      setFileMeta(persisted.fileMeta ?? null);
+    } catch (error) {
+      console.error("Failed to restore persisted recipe session", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!uploadThreadId) return;
+    if (!recipeState.recipe) return;
+
+    try {
+      const payload: PersistedRecipeSession = {
+        threadId: uploadThreadId,
+        runId,
+        state: recipeState,
+        fileMeta,
+      };
+
+      window.localStorage.setItem(RECIPE_SESSION_INDEX_KEY, uploadThreadId);
+
+      window.localStorage.setItem(
+        getRecipeSessionKey(uploadThreadId),
+        JSON.stringify(payload),
+      );
+    } catch (error) {
+      console.error("Failed to persist recipe session", error);
+    }
+  }, [uploadThreadId, runId, recipeState, fileMeta]);
 
   // Expose the current recipe state to Copilot so the assistant can answer questions using the uploaded recipe rather than inventing generic steps.
   useCopilotReadable({
@@ -312,6 +371,16 @@ export function RecipeCompanionClient() {
       setRunId(result.runId);
       setRecipeState(result.state);
 
+      const newFileMeta = selectedFile
+        ? {
+            name: selectedFile.name,
+            size: selectedFile.size,
+            type: selectedFile.type,
+          }
+        : null;
+
+      setFileMeta(newFileMeta);
+
       // After a successful upload, move the user directly into the recipe/chat workspace so the next interaction feels immediate and guided.
       requestAnimationFrame(() => {
         workspaceRef.current?.scrollIntoView({
@@ -411,6 +480,7 @@ export function RecipeCompanionClient() {
               error={error}
               onFileChange={handleFileChange}
               onUpload={handleUpload}
+              fileMeta={fileMeta}
             />
           </div>
         </header>
