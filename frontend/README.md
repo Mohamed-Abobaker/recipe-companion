@@ -159,10 +159,10 @@ The UI displays:
 
 ### 3. Chat Interaction
 
-The assistant communicates with the backend through:
+Chat requests are sent to a CopilotKit runtime endpoint implemented as a Next.js API route:
 
 ```
-POST /copilotkit
+POST /api/copilotkit
 ```
 
 ---
@@ -183,13 +183,14 @@ substitute_ingredient
 
 ### 5. UI Updates Automatically
 
-The frontend listens to shared state using:
+The frontend stores the recipe session state locally using React state.
 
-```
-useCoAgent()
-```
+The assistant receives the current recipe context through
+`useCopilotReadable()` and interacts with the UI by invoking structured
+actions registered with `useCopilotAction()`.
 
-Whenever the agent modifies the recipe state, the UI updates automatically.
+These actions update the React state, which causes the interface to
+re-render automatically.
 
 ---
 

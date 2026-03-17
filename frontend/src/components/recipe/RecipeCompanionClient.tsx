@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useCopilotAction, useCopilotReadable } from "@copilotkit/react-core";
 import type { RecipeContext } from "@/lib/types";
 import { UploadPanel } from "@/components/upload/UploadPanel";

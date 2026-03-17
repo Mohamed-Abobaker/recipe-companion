@@ -120,11 +120,19 @@ components/
   providers/
 ```
 
-Shared agent state is synchronized using:
+Recipe state is stored in the frontend using React state.
 
-```
-useCoAgent()
-```
+The assistant can read this state through:
+
+useCopilotReadable()
+
+When the assistant needs to modify the recipe, it triggers structured
+frontend actions registered using:
+
+useCopilotAction()
+
+These actions update the React state, which causes the UI to re-render
+and reflect the updated recipe.
 
 ---
 
@@ -308,10 +316,13 @@ The UI displays:
 ### 3. Chat Interaction
 
 ```
-POST /copilotkit
+POST /api/copilotkit
 ```
 
-CopilotKit sends conversation messages to the backend agent.
+Chat requests are sent to a CopilotKit runtime endpoint implemented
+as a Next.js API route:
+
+POST /api/copilotkit
 
 ---
 
@@ -330,11 +341,15 @@ remove_ingredient
 
 ### 5. UI Updates Automatically
 
-The frontend listens to shared state through:
+The recipe state is stored in the frontend using React state.
 
-```
-useCoAgent()
-```
+The assistant receives the current recipe and cooking session context
+through `useCopilotReadable()`. When the assistant needs to modify the
+recipe (for example scaling servings or moving to the next step), it
+invokes structured frontend actions registered using `useCopilotAction()`.
+
+These actions update the React state, causing the UI to automatically
+re-render and reflect the updated recipe.
 
 ---
 
@@ -457,8 +472,13 @@ This improves usability while cooking and allows the assistant to interact with 
 
 ### State Synchronization
 
-Shared state between the UI and AI assistant is managed through `useCoAgent`.  
-Whenever the agent triggers an action, the recipe UI updates automatically.
+Recipe state is owned by the frontend and stored in React state.
+
+The assistant can read the current recipe state through
+`useCopilotReadable()`, and modify the recipe through structured
+`useCopilotAction()` handlers. This ensures that all state updates
+occur through controlled functions, keeping the UI predictable and
+preventing invalid direct state mutations from the LLM.
 
 ---
 
